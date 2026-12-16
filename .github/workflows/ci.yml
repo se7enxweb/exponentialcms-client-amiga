@@ -1,0 +1,57 @@
+name: CI
+
+# Cross-compiles only: nothing is run on an Amiga, an emulator or a server. The contract in schema/ is valid
+# OpenAPI 3.1, the generated C layer is what it generates, every target builds in its toolchain container, and the
+# portable core is checked as strict C89 on the host, where the parser and the decoders also read the fixtures.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install openapi-spec-validator==0.7.2
+      - run: python3 scripts/validate.py
+      - run: scripts/generate.sh
+      - name: The generated C layer is current
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then git status --short | head -40; echo "::error::run scripts/generate.sh and commit the result"; exit 1; fi
+
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libssl-dev
+      - name: The library and the CLI on the host, the core as strict C89
+        run: make TARGET=host
+      - name: The parser and the generated decoders read the fixtures
+        run: make TARGET=host test
+
+  amiga:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [m68k-amigaos, ppc-amigaos, ppc-morphos]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q jlha-utils
+      - name: Cross-compile in the toolchain container
+        run: scripts/ci-build.sh ${{ matrix.target }}
+      - name: LHA archive
+        run: scripts/package.sh ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expclient-${{ matrix.target }}
+          path: build/dist/*.lha

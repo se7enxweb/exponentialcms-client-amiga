@@ -1,0 +1,151 @@
+# exponentialcms-client-amiga
+
+The Amiga client of the [Exponential](https://github.com/se7enxweb/exponential) content REST API
+(`/api/content/v1`): a C library for AmigaOS 3.x (68020 and up) that reads an Exponential installation over HTTPS
+through AmiSSL, with a Shell example and a small Intuition reader. The same sources build for AmigaOS 4.x (PPC) and
+MorphOS; the Makefile also has a target for AROS x86_64, which CI does not check yet.
+
+It is generated from the kernel's headless contract: the OpenAPI 3.1 document every installation serves at
+`/api/openapi.json` and the kernel keeps as `share/api/exponential-core.openapi.json` (copied to `schema/`, with
+its source commit and schema hash in `schema/SOURCE.json`). `scripts/generate.py` writes the C layer,
+`include/exponential/exp_api.h` and `src/exp_api.c`: a struct and a decoder per object schema, a function per
+operation. The rest is written by hand: the JSON parser, the HTTP/1.1 client and the transports.
+
+## What you need
+
+| | AmigaOS 3.x | AmigaOS 4.x | MorphOS |
+|---|---|---|---|
+| CPU | 68020 or better | PPC | PPC |
+| TCP/IP stack (`bsdsocket.library`) | Roadshow, AmiTCP 4.x, Miami, Genesis | the system's (Roadshow) | the system's (NetStack) |
+| TLS for `https://` | [AmiSSL](https://github.com/jens-maus/amissl) 5.x or later (built with the 5.27 SDK) | AmiSSL 5.x or later | not yet: `http://` only |
+
+AmiSSL is opened only for the first `https://` request, so a program that talks to a plain `http://` address does
+not need it. AmiSSL 6 installs keep the version 5 libraries this build uses; the root certificates come from
+`AmiSSL:Certs`.
+
+## Install
+
+Take the archive for your system from the [releases](https://github.com/se7enxweb/exponentialcms-client-amiga/releases)
+(`expclient-<version>-m68k-amigaos.lha`, `-ppc-amigaos`, `-ppc-morphos`) and unpack it anywhere:
+
+```
+lha x expclient-0.0.1-m68k-amigaos.lha RAM:
+```
+
+The drawer `expclient` holds `expcat` (Shell), `ExpReader` (Intuition), and for development `lib/libexpclient.a`,
+`include/exponential/` and the example sources.
+
+## Getting started
+
+In the Shell, with the TCP/IP stack running:
+
+```
+expcat https://www.example.com version
+expcat https://www.example.com children 2
+expcat https://www.example.com location 89
+expcat https://www.example.com search amiga 10
+expcat https://www.example.com resolve /About
+```
+
+`SetEnv EXP_API_KEY expk_...` sends an API key (without one, the requests run as the anonymous user and read what
+the anonymous role may read); `SetEnv EXP_SITEACCESS <name>` picks a siteaccess.
+
+`ExpReader https://www.example.com 2` opens a window with the children of location 2. Choose an item to read its
+title and text in a second window; when it has children of its own, the list shows them, and Backspace goes back.
+
+### In your program
+
+```c
+#include <stdio.h>
+#include "exponential/exp_client.h"
+
+int main(void)
+{
+    ExpClient *client;
+    ExpContentPage *page;
+    long i;
+
+    if (!exp_net_open()) { printf("%s\n", exp_net_error()); return 20; }
+    client = exp_client_new("https://www.example.com");
+    page = exp_list_children(client, 2, NULL, NULL, 10, EXP_UNSET, NULL, NULL, NULL, NULL, EXP_UNSET);
+    if (page == NULL) {
+        printf("%s\n", exp_client_error(client));
+    } else {
+        for (i = 0; i < page->items_count; i++) printf("%s\n", page->items[i]->name);
+        exp_free(page);
+    }
+    exp_client_free(client);
+    exp_net_close();
+    return 0;
+}
+```
+
+```
+m68k-amigaos-gcc -m68020 -noixemul -Iinclude prog.c -Llib -lexpclient -o prog
+```
+
+- Every operation returns one block of memory (`exp_free()` releases the answer and everything it points to) or
+  NULL; `exp_client_error()` says why (the network, TLS, the HTTP status with the problem's title, the JSON).
+- Optional parameters: `NULL` for a string, `EXP_UNSET` for an integer. A null or absent field reads as `NULL`,
+  `EXP_UNSET`, `-1` (booleans) or `has_<field> == 0` (numbers).
+- Strings are UTF-8 as the server sends them; `exp_utf8_to_latin1()` turns one into the Amiga's ISO-8859-1 in place.
+- A content's `fields` depend on its class and stay JSON (`const ExpJson *`): `exp_json_get()`,
+  `exp_json_string()` and the other readers of `exp_json.h` walk them. A rich text field has `text` and `html`.
+- `exp_client_served_schema()` is the server's `X-Exponential-Schema`; when it differs from `EXP_SCHEMA_HASH`, the
+  site serves a newer contract and the client can be regenerated.
+- The operations: `exp_get_version`, `exp_get_content`, `exp_get_content_by_remote_id`, `exp_get_location`,
+  `exp_list_children`, `exp_search`, `exp_resolve_path`, `exp_list_classes`, `exp_get_class`,
+  `exp_get_open_api_document`, and `exp_client_get()` for any other path.
+
+## Build
+
+The library is C89 with GNU make. Cross-compile on a development host with the toolchain of each system:
+
+```bash
+make TARGET=m68k-amigaos AMISSL=/path/to/unpacked/AmiSSL-5.27-SDK   # bebbo's m68k-amigaos-gcc
+make TARGET=ppc-amigaos  AMISSL=/path/to/unpacked/AmiSSL-5.27-SDK   # ppc-amigaos-gcc
+make TARGET=ppc-morphos                                             # ppc-morphos-gcc, http only
+make TARGET=x86_64-aros                                             # x86_64-aros-gcc, http only (not checked in CI)
+make TARGET=m68k-amigaos NO_TLS=1                                   # without AmiSSL: http only
+```
+
+`scripts/ci-build.sh <target>` does the same in the [AmigaDev crosstools](https://hub.docker.com/r/amigadev/crosstools)
+container of the target (m68k-amigaos is bebbo's GCC), with the AmiSSL SDK fetched from its release and checked
+against its SHA-256. The output is in `build/<target>/`. AROS is not in CI: the AmigaDev AROS container (2022) has
+no C library, and no maintained one has turned up yet.
+
+## How it is tested
+
+Cross-compiling only: CI builds every target in its toolchain container on GitHub-hosted runners and keeps the LHA
+archives as artifacts; nothing runs on an Amiga, an emulator or a server. On the runner itself, the portable core is
+also checked as strict C89 (`-std=c89 -pedantic-errors`) and the JSON parser and the generated decoders read
+fixtures of the contract (`make TARGET=host test`).
+
+## The contract, and your own classes
+
+The Contract workflow takes the kernel's current contract every day, validates it as OpenAPI 3.1, regenerates the C
+layer and opens a pull request; CI fails when the committed C layer differs from what the contract generates.
+
+This client covers the kernel's core contract: the operations and value types every installation has. A site's own
+content classes are in its document (`https://www.example.com/api/openapi.json`); run `scripts/generate.py` with
+that file to generate structs for them as well. Generating needs Python 3 on the development host; building the
+client does not.
+
+## More
+
+- The headless guide: [doc/eng-us/headless](https://github.com/se7enxweb/exponential/tree/main/doc/eng-us/headless)
+  in the kernel repository, and [eZpedia: Exponential headless](https://ezpedia.exponential.earth/en/exp/headless).
+- The other clients: [TypeScript](https://github.com/se7enxweb/exponentialcms-client-typescript),
+  [Qt](https://github.com/se7enxweb/exponentialcms-client-qt), [Vala](https://github.com/se7enxweb/exponentialcms-client-vala),
+  and the rest of the `exponentialcms-client-*` repositories.
+- `expclient.readme` is the Aminet description of the archive.
+
+## Versions
+
+The first version is 0.0.1 (`VERSION`). A version is a tag `v<version>` on `main`; a published version is never
+changed or replaced.
+
+## Licensing
+
+MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later, at your choice. See [LICENSING.md](LICENSING.md). AmiSSL, which the
+TLS builds open at run time, is under the Apache License 2.0 and is not part of this repository or its archives.

@@ -1,0 +1,53 @@
+Short:        Exponential CMS headless API client (C, AmiSSL)
+Author:       7x (se7enx.com)
+Uploader:     7x (se7enx.com) <set before upload>
+Type:         comm/www
+Version:      0.0.1
+Architecture: m68k-amigaos >= 3.0; ppc-amigaos >= 4.0; ppc-morphos
+Requires:     bsdsocket.library (Roadshow, AmiTCP, Miami), AmiSSL 5.x or later for https
+Distribution: Aminet
+Kurz:         Client fuer die Headless-API von Exponential CMS (C, AmiSSL)
+
+exponentialcms-client-amiga 0.0.1
+=================================
+
+Reads an Exponential CMS installation (https://github.com/se7enxweb/exponential)
+through its public content API, /api/content/v1: the version and contract of the
+site, content by id, location or path, the children of a location, and search.
+
+The archive holds:
+
+  expcat              A Shell command:
+                        expcat https://www.example.com version
+                        expcat https://www.example.com children 2
+                        expcat https://www.example.com location 89
+                        expcat https://www.example.com search amiga 10
+                      SetEnv EXP_API_KEY expk_... sends an API key.
+  ExpReader           An Intuition reader (GadTools, OS 3.0+):
+                        ExpReader https://www.example.com 2
+                      lists the children of location 2; choose an item to read
+                      its title and text. Backspace goes back up.
+  lib/libexpclient.a  The C library, and include/exponential/ its headers.
+  examples/           The sources of both programs.
+
+The library is C89. Its structs and functions are generated from the kernel's
+OpenAPI 3.1 contract; the JSON parser, the HTTP/1.1 client and the transport
+(bsdsocket.library, TLS through amisslmaster.library) are written by hand.
+AmiSSL is opened only for the first https:// address. Text arrives as UTF-8;
+the examples show it in ISO-8859-1.
+
+Requirements
+------------
+
+AmigaOS 3.x: a 68020 or better, a TCP/IP stack (Roadshow, AmiTCP 4.x, Miami,
+Genesis), AmiSSL 5.x or later (https://github.com/jens-maus/amissl) for https.
+AmigaOS 4.x: the system's stack and AmiSSL 5.x or later.
+MorphOS: this build speaks plain http:// only.
+
+Sources, documentation and every version:
+  https://github.com/se7enxweb/exponentialcms-client-amiga
+The headless guide:
+  https://github.com/se7enxweb/exponential/tree/main/doc/eng-us/headless
+  https://ezpedia.exponential.earth/en/exp/headless
+
+License: MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later, at your choice.
