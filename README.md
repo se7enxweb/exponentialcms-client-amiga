@@ -35,6 +35,16 @@ lha x expclient-0.0.1-m68k-amigaos.lha RAM:
 The drawer `expclient` holds `expcat` (Shell), `ExpReader` (Intuition), and for development `lib/libexpclient.a`,
 `include/exponential/` and the example sources.
 
+Version 0.0.1:
+
+- [expclient-0.0.1-m68k-amigaos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.1/expclient-0.0.1-m68k-amigaos.lha)
+- [expclient-0.0.1-ppc-amigaos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.1/expclient-0.0.1-ppc-amigaos.lha)
+- [expclient-0.0.1-ppc-morphos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.1/expclient-0.0.1-ppc-morphos.lha)
+
+The links of every version are in its release notes. A download link has the form
+`https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v<version>/<file>`: it redirects to the file of
+the GitHub release and counts the download in the project's download statistics.
+
 ## Getting started
 
 In the Shell, with the TCP/IP stack running:
