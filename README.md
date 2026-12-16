@@ -135,10 +135,23 @@ client does not.
 
 - The headless guide: [doc/eng-us/headless](https://github.com/se7enxweb/exponential/tree/main/doc/eng-us/headless)
   in the kernel repository, and [eZpedia: Exponential headless](https://ezpedia.exponential.earth/en/exp/headless).
-- The other clients: [TypeScript](https://github.com/se7enxweb/exponentialcms-client-typescript),
-  [Qt](https://github.com/se7enxweb/exponentialcms-client-qt), [Vala](https://github.com/se7enxweb/exponentialcms-client-vala),
-  and the rest of the `exponentialcms-client-*` repositories.
 - `expclient.readme` is the Aminet description of the archive.
+
+## Other clients
+
+The same contract, generated for other platforms. The contract itself is described in the
+[headless guides](https://github.com/se7enxweb/exponential/tree/main/doc/eng-us/headless) and on
+[eZpedia](https://ezpedia.exponential.earth/en/exp/headless).
+
+- TypeScript: [@exponentialcms/client-typescript](https://www.npmjs.com/package/@exponentialcms/client-typescript) on npm
+- Dart and Flutter: [exponentialcms_client](https://pub.dev/packages/exponentialcms_client) on pub.dev
+- PHP: [se7enxweb/exponentialcms-client-php](https://packagist.org/packages/se7enxweb/exponentialcms-client-php) on Packagist
+- Python: [exponentialcms-client](https://pypi.org/project/exponentialcms-client/) on PyPI
+- Swift and Objective-C: [exponentialcms-client-swift](https://swiftpackageindex.com/se7enxweb/exponentialcms-client-swift) for Swift Package Manager
+- C++/Qt (KDE): [exponentialcms-client-qt](https://github.com/se7enxweb/exponentialcms-client-qt)
+- Vala/GObject (GNOME): [exponentialcms-client-vala](https://github.com/se7enxweb/exponentialcms-client-vala)
+- Haiku: [exponentialcms-client-haiku](https://github.com/se7enxweb/exponentialcms-client-haiku), native C++ on the Network Kit
+- A Flutter reader app built on the Dart client: [exponentialcms-example-flutter](https://github.com/se7enxweb/exponentialcms-example-flutter)
 
 ## Versions
 
