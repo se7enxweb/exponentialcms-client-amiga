@@ -29,17 +29,17 @@ Take the archive for your system from the [releases](https://github.com/se7enxwe
 (`expclient-<version>-m68k-amigaos.lha`, `-ppc-amigaos`, `-ppc-morphos`) and unpack it anywhere:
 
 ```
-lha x expclient-0.0.1-m68k-amigaos.lha RAM:
+lha x expclient-0.0.2-m68k-amigaos.lha RAM:
 ```
 
 The drawer `expclient` holds `expcat` (Shell), `ExpReader` (Intuition), and for development `lib/libexpclient.a`,
 `include/exponential/` and the example sources.
 
-Version 0.0.1:
+Version 0.0.2:
 
-- [expclient-0.0.1-m68k-amigaos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.1/expclient-0.0.1-m68k-amigaos.lha)
-- [expclient-0.0.1-ppc-amigaos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.1/expclient-0.0.1-ppc-amigaos.lha)
-- [expclient-0.0.1-ppc-morphos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.1/expclient-0.0.1-ppc-morphos.lha)
+- [expclient-0.0.2-m68k-amigaos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.2/expclient-0.0.2-m68k-amigaos.lha)
+- [expclient-0.0.2-ppc-amigaos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.2/expclient-0.0.2-ppc-amigaos.lha)
+- [expclient-0.0.2-ppc-morphos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.2/expclient-0.0.2-ppc-morphos.lha)
 
 The links of every version are in its release notes. A download link has the form
 `https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v<version>/<file>`: it redirects to the file of
@@ -198,7 +198,7 @@ The same contract, generated for other platforms. The contract itself is describ
 
 ## Versions
 
-The first version is 0.0.1 (`VERSION`). A version is a tag `v<version>` on `main`; a published version is never
+The first version was 0.0.1; the current one is in `VERSION`. A version is a tag `v<version>` on `main`; a published version is never
 changed or replaced.
 
 ## Licensing

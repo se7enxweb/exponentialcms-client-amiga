@@ -23,7 +23,7 @@
 extern "C" {
 #endif
 
-#define EXP_CLIENT_VERSION "0.0.1"
+#define EXP_CLIENT_VERSION "0.0.2"
 
 /* An integer that is absent: pass it for an optional integer parameter; a null or absent integer field reads so. */
 #define EXP_UNSET (-2147483647L - 1L)
