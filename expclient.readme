@@ -2,13 +2,13 @@ Short:        Exponential CMS headless API client (C, AmiSSL)
 Author:       7x (se7enx.com)
 Uploader:     7x (se7enx.com) <set before upload>
 Type:         comm/www
-Version:      0.0.1
+Version:      0.0.2
 Architecture: m68k-amigaos >= 3.0; ppc-amigaos >= 4.0; ppc-morphos
 Requires:     bsdsocket.library (Roadshow, AmiTCP, Miami), AmiSSL 5.x or later for https
 Distribution: Aminet
 Kurz:         Client fuer die Headless-API von Exponential CMS (C, AmiSSL)
 
-exponentialcms-client-amiga 0.0.1
+exponentialcms-client-amiga 0.0.2
 =================================
 
 Reads an Exponential CMS installation (https://github.com/se7enxweb/exponential)
