@@ -105,10 +105,13 @@ $(OUT)/ExpReader: examples/reader/ExpReader.c $(OUT)/libexpclient.a
 c89: | $(OUT)
 	$(CC) -std=c89 -pedantic-errors $(CFLAGS_BASE) -Werror -fsyntax-only $(CORE) examples/cli/expcat.c
 
-# The parser and the generated decoders against tests/fixtures (host only, no network)
-test: $(OUT)/libexpclient.a
+# The parser and the generated decoders against tests/fixtures (no network), then the library and expcat against a
+# mock server on 127.0.0.1: GET, POST with a JSON body, If-None-Match and 304, problems (host only)
+test: $(OUT)/libexpclient.a $(OUT)/expcat
 	$(CC) $(CFLAGS) tests/test_decode.c -o $(OUT)/test_decode -L$(OUT) -lexpclient $(LIBS)
 	$(OUT)/test_decode
+	$(CC) $(CFLAGS) tests/test_http.c -o $(OUT)/test_http -L$(OUT) -lexpclient $(LIBS)
+	$(OUT)/test_http $(OUT)/expcat
 
 clean:
 	rm -rf build

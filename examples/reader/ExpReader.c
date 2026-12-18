@@ -25,7 +25,7 @@
 
 #include "exponential/exp_client.h"
 
-static const char version_tag[] = "$VER: ExpReader " EXP_CLIENT_VERSION " (16.12.2026)";
+static const char version_tag[] = "$VER: ExpReader " EXP_CLIENT_VERSION " (17.12.2026)";
 static const char stack_cookie[] = "$STACK:65536";
 #if defined(__mc68000__) && !defined(__AROS__)
 unsigned long __stack = 65536;
@@ -214,7 +214,7 @@ static char *latin1(const char *utf8)
 /* The children of a location as lines, and the page they came from (kept for the ids). */
 static ExpContentPage *load_children(ExpClient *client, long location, Lines *lines)
 {
-    ExpContentPage *page = exp_list_children(client, location, NULL, NULL, 100, EXP_UNSET, NULL, NULL, NULL, NULL, EXP_UNSET);
+    ExpContentPage *page = exp_list_children(client, location, NULL, NULL, 100, EXP_UNSET, NULL, NULL, NULL, NULL, EXP_UNSET, NULL);
     char **names;
     long i;
 
@@ -426,7 +426,7 @@ int main(int argc, char **argv)
             } else if (cls == IDCMP_GADGETUP && (long) code < page->items_count) {
                 ExpContent *chosen = page->items[code];
                 long id = chosen->location != NULL ? chosen->location->id : chosen->main_location_id;
-                ExpContent *full = exp_get_location(client, id, NULL, NULL);
+                ExpContent *full = exp_get_location(client, id, NULL, NULL, NULL);
                 if (full == NULL) {
                     say("The item could not be read", exp_client_error(client));
                     continue;
@@ -446,7 +446,7 @@ int main(int argc, char **argv)
                 }
                 /* an item with children: list them, with Backspace to come back */
                 if (depth < 32) {
-                    ExpContentPage *below = exp_list_children(client, id, NULL, NULL, 1, EXP_UNSET, NULL, NULL, NULL, NULL, EXP_UNSET);
+                    ExpContentPage *below = exp_list_children(client, id, NULL, NULL, 1, EXP_UNSET, NULL, NULL, NULL, NULL, EXP_UNSET, NULL);
                     if (below != NULL && below->total > 0) {
                         ExpContentPage *children = load_children(client, id, &lists[1 - cur]);
                         if (children != NULL) {

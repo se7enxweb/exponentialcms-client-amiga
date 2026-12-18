@@ -55,6 +55,7 @@ static SSL_CTX *tls_ctx_noverify = NULL;
 
 static char net_error[160];
 static int net_registered = 0;
+static char *ca_path = NULL;   /* exp_net_set_ca_file(); NULL: AmiSSL:Certs */
 
 struct ExpConn {
     long sock;
@@ -66,6 +67,47 @@ struct ExpConn {
 const char *exp_net_error(void)
 {
     return net_error;
+}
+
+const char *exp_net_transport(void)
+{
+#ifdef EXP_NO_TLS
+    return "plain";
+#else
+    return "amissl";
+#endif
+}
+
+int exp_net_set_ca_file(const char *path)
+{
+#ifdef EXP_NO_TLS
+    (void) path;
+    return 0;
+#else
+    char *copy = NULL;
+
+    if (path != NULL) {
+        copy = (char *) malloc(strlen(path) + 1);
+        if (copy == NULL) {
+            return 0;
+        }
+        strcpy(copy, path);
+    }
+    free(ca_path);
+    ca_path = copy;
+    if (tls_ctx != NULL) {
+        /* the next https:// connection reads the new certificates */
+        SSL_CTX_free(tls_ctx);
+        tls_ctx = NULL;
+    }
+    return 1;
+#endif
+}
+
+int exp_net_set_ca_pem(const char *pem)
+{
+    (void) pem;
+    return 0;   /* AmiSSL takes its root certificates from files (AmiSSL:Certs, or exp_net_set_ca_file()) */
 }
 
 void exp_net_close(void)
@@ -104,6 +146,8 @@ void exp_net_close(void)
         CloseLibrary(SocketBase);
         SocketBase = NULL;
     }
+    free(ca_path);
+    ca_path = NULL;
 }
 
 int exp_net_open(void)
@@ -188,7 +232,11 @@ static SSL_CTX *tls_context(int verify, char *error, int error_size)
     }
     SSL_CTX_set_min_proto_version(*slot, TLS1_2_VERSION);
     if (verify) {
-        SSL_CTX_set_default_verify_paths(*slot);   /* AmiSSL:Certs */
+        if (ca_path != NULL) {
+            SSL_CTX_load_verify_locations(*slot, ca_path, NULL);
+        } else {
+            SSL_CTX_set_default_verify_paths(*slot);   /* AmiSSL:Certs */
+        }
         SSL_CTX_set_verify(*slot, SSL_VERIFY_PEER, NULL);
     } else {
         SSL_CTX_set_verify(*slot, SSL_VERIFY_NONE, NULL);
