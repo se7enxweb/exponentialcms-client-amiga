@@ -2,13 +2,13 @@ Short:        Exponential CMS headless API client (C, AmiSSL)
 Author:       7x (se7enx.com)
 Uploader:     7x (se7enx.com) <set before upload>
 Type:         comm/www
-Version:      0.0.2
+Version:      0.0.3
 Architecture: m68k-amigaos >= 3.0; ppc-amigaos >= 4.0; ppc-morphos
 Requires:     bsdsocket.library (Roadshow, AmiTCP, Miami), AmiSSL 5.x or later for https
 Distribution: Aminet
 Kurz:         Client fuer die Headless-API von Exponential CMS (C, AmiSSL)
 
-exponentialcms-client-amiga 0.0.2
+exponentialcms-client-amiga 0.0.3
 =================================
 
 Reads an Exponential CMS installation (https://github.com/se7enxweb/exponential)
@@ -34,7 +34,9 @@ The library is C89. Its structs and functions are generated from the kernel's
 OpenAPI 3.1 contract; the JSON parser, the HTTP/1.1 client and the transport
 (bsdsocket.library, TLS through amisslmaster.library) are written by hand.
 AmiSSL is opened only for the first https:// address. Text arrives as UTF-8;
-the examples show it in ISO-8859-1.
+the examples show it in ISO-8859-1. The library also has the write operations
+of the contract (drafts, versions, locks, uploads ...): the request body is
+JSON text, sent as is.
 
 Requirements
 ------------

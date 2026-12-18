@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.0.3
+
+- Added: The write operations of the core contract. 0.0.2 generated only its GET operations: the generator skipped
+  every operation whose method was not GET, so the editorial, media and access sets were there only as far as they
+  read. 0.0.3 generates every operation, GET, POST, PUT, PATCH and DELETE, with its path and query parameters and
+  If-None-Match.
+- Added: A write operation takes its request body as JSON text, `const char *body_json` (the caller's JSON, sent as
+  is with `Content-Type: application/json`; NULL sends no body), after the query parameters. Its answer is decoded
+  like a GET answer; a problem answer (`application/problem+json`) comes back through `exp_client_error()` and,
+  decoded, through `exp_client_problem()`.
+- Updated: The portable core is the one of exponentialcms-client-c 0.0.2 (see its CORE.md): `exp__call()` sends the
+  method, the body, `Content-Type`, `Content-Length` and If-None-Match; `exp_client_etag()`,
+  `exp_client_not_modified()` (a 304 answer returns NULL), `exp_client_problem()`, `exp_client_request()` (any
+  method and path) and `exp_resolve()` (the alias as `urlAlias` and as `path`); list query parameters are a pointer
+  and a count, sent comma separated, and boolean ones an `int` (-1: absent). The generator is the canonical one, so
+  the generated C layer is identical to that client's.
+- Updated: Every cacheable GET takes `if_none_match` as its last argument (pass NULL); programs written for 0.0.2 add
+  the NULL. `expcat` and `ExpReader` do, and `expcat resolve` still sends the address as both `urlAlias` and `path`.
+- Added: `exp_net_transport()` and `exp_net_set_ca_file()` (a PEM file of root certificates instead of
+  `AmiSSL:Certs`); `exp_net_set_ca_pem()` returns 0, as AmiSSL takes its certificates from files. `EXP_CLIENT_NAME`
+  names the client in the User-Agent.
+- Added: `make TARGET=host test` runs the library and `expcat` against a mock server on the runner: a POST with a
+  JSON body (method, `Content-Type` and body checked), a POST without one, If-None-Match and 304, a comma separated
+  list, `/resolve` with `urlAlias` and `path`, and 401, 403 and 404 problems.
+
 ## 0.0.2
 
 - Updated: The client is generated from the kernel's core contract `share/api/exponential-core.openapi.json`

@@ -29,17 +29,17 @@ Take the archive for your system from the [releases](https://github.com/se7enxwe
 (`expclient-<version>-m68k-amigaos.lha`, `-ppc-amigaos`, `-ppc-morphos`) and unpack it anywhere:
 
 ```
-lha x expclient-0.0.2-m68k-amigaos.lha RAM:
+lha x expclient-0.0.3-m68k-amigaos.lha RAM:
 ```
 
 The drawer `expclient` holds `expcat` (Shell), `ExpReader` (Intuition), and for development `lib/libexpclient.a`,
 `include/exponential/` and the example sources.
 
-Version 0.0.2:
+Version 0.0.3:
 
-- [expclient-0.0.2-m68k-amigaos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.2/expclient-0.0.2-m68k-amigaos.lha)
-- [expclient-0.0.2-ppc-amigaos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.2/expclient-0.0.2-ppc-amigaos.lha)
-- [expclient-0.0.2-ppc-morphos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.2/expclient-0.0.2-ppc-morphos.lha)
+- [expclient-0.0.3-m68k-amigaos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.3/expclient-0.0.3-m68k-amigaos.lha)
+- [expclient-0.0.3-ppc-amigaos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.3/expclient-0.0.3-ppc-amigaos.lha)
+- [expclient-0.0.3-ppc-morphos.lha](https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v0.0.3/expclient-0.0.3-ppc-morphos.lha)
 
 The links of every version are in its release notes. A download link has the form
 `https://exponential.gateway.scarf.sh/exponentialcms-client-amiga/v<version>/<file>`: it redirects to the file of
@@ -77,7 +77,7 @@ int main(void)
 
     if (!exp_net_open()) { printf("%s\n", exp_net_error()); return 20; }
     client = exp_client_new("https://www.example.com");
-    page = exp_list_children(client, 2, NULL, NULL, 10, EXP_UNSET, NULL, NULL, NULL, NULL, EXP_UNSET);
+    page = exp_list_children(client, 2, NULL, NULL, 10, EXP_UNSET, NULL, NULL, NULL, NULL, EXP_UNSET, NULL);
     if (page == NULL) {
         printf("%s\n", exp_client_error(client));
     } else {
@@ -96,16 +96,31 @@ m68k-amigaos-gcc -m68020 -noixemul -Iinclude prog.c -Llib -lexpclient -o prog
 
 - Every operation returns one block of memory (`exp_free()` releases the answer and everything it points to) or
   NULL; `exp_client_error()` says why (the network, TLS, the HTTP status with the problem's title, the JSON).
-- Optional parameters: `NULL` for a string, `EXP_UNSET` for an integer. A null or absent field reads as `NULL`,
-  `EXP_UNSET`, `-1` (booleans) or `has_<field> == 0` (numbers).
+- Optional parameters: `NULL` for a string, `EXP_UNSET` for an integer, `-1` for a boolean, `NULL` and `0` for a
+  list (a pointer and a count, sent comma separated). A null or absent field reads as `NULL`, `EXP_UNSET`, `-1`
+  (booleans) or `has_<field> == 0` (numbers).
+- Every cacheable GET takes `if_none_match` as its last argument (`NULL`: not sent). Pass the ETag of an earlier
+  answer (`exp_client_etag()`): when nothing changed, the operation returns NULL and `exp_client_not_modified()` is 1.
+- The write operations (POST, PUT, PATCH, DELETE) take their request body as JSON text, `const char *body_json`,
+  sent as is with `Content-Type: application/json` (NULL sends no body). The answer is decoded like a GET answer:
+
+  ```c
+  ExpEditorialVersion *draft = exp_editorial_drafts_create(client, 90, "{\"fromVersion\":3,\"language\":\"eng-GB\"}");
+  ```
+
+- An error answer is an RFC 9457 problem: `exp_client_problem()` has its `type`, `title`, `status`, `detail`,
+  `code` and `request_id` until the next request.
 - Strings are UTF-8 as the server sends them; `exp_utf8_to_latin1()` turns one into the Amiga's ISO-8859-1 in place.
 - A content's `fields` depend on its class and stay JSON (`const ExpJson *`): `exp_json_get()`,
   `exp_json_string()` and the other readers of `exp_json.h` walk them. A rich text field has `text` and `html`.
 - `exp_client_served_schema()` is the server's `X-Exponential-Schema`; when it differs from `EXP_SCHEMA_HASH`, the
   site serves a newer contract and the client can be regenerated.
-- The operations: `exp_get_version`, `exp_get_content`, `exp_get_content_by_remote_id`, `exp_get_location`,
-  `exp_list_children`, `exp_search`, `exp_resolve_path`, `exp_list_classes`, `exp_get_class`,
-  `exp_get_open_api_document`, and `exp_client_get()` for any other path.
+- The operations are every operation of the core contract, one function each (`exp_api.h` lists them with their
+  method and path): the read API (`exp_get_version`, `exp_get_content`, `exp_get_location`, `exp_list_children`,
+  `exp_search`, `exp_resolve_path` ...) and the editorial, media and access sets (drafts, versions, locks,
+  locations, translations, approval, scheduling, preview tokens, uploads, focal points, access checks).
+  `exp_resolve()` resolves an alias, sent as `urlAlias` and as the deprecated `path`; `exp_client_get()` and
+  `exp_client_request()` reach any other path.
 
 ## Build
 
@@ -129,7 +144,13 @@ no C library, and no maintained one has turned up yet.
 Cross-compiling only: CI builds every target in its toolchain container on GitHub-hosted runners and keeps the LHA
 archives as artifacts; nothing runs on an Amiga, an emulator or a server. On the runner itself, the portable core is
 also checked as strict C89 (`-std=c89 -pedantic-errors`) and the JSON parser and the generated decoders read
-fixtures of the contract (`make TARGET=host test`).
+fixtures of the contract, and the library and `expcat` talk to a mock server on the runner over the host's
+sockets: a POST with a JSON body (method, `Content-Type` and body checked), If-None-Match and 304, a chunked answer,
+and 401, 403 and 404 problems (`make TARGET=host test`).
+
+The portable core (`exp_client.c`, `exp_json.c`, `exp_internal.h` and `scripts/generate.py`) is a copy of the
+canonical one in [exponentialcms-client-c](https://github.com/se7enxweb/exponentialcms-client-c) (see its
+`CORE.md`); the generated C layer is identical to that client's.
 
 ## The contract, and your own classes
 

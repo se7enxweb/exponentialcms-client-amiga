@@ -30,6 +30,8 @@ struct ExpConn {
 #endif
 };
 
+static char *ca_path = NULL;   /* exp_net_set_ca_file(); NULL: the system's store */
+
 int exp_net_open(void)
 {
     return 1;
@@ -37,11 +39,49 @@ int exp_net_open(void)
 
 void exp_net_close(void)
 {
+    free(ca_path);
+    ca_path = NULL;
 }
 
 const char *exp_net_error(void)
 {
     return "";
+}
+
+const char *exp_net_transport(void)
+{
+#ifdef EXP_NO_TLS
+    return "plain";
+#else
+    return "openssl";
+#endif
+}
+
+int exp_net_set_ca_file(const char *path)
+{
+#ifdef EXP_NO_TLS
+    (void) path;
+    return 0;
+#else
+    char *copy = NULL;
+
+    if (path != NULL) {
+        copy = (char *) malloc(strlen(path) + 1);
+        if (copy == NULL) {
+            return 0;
+        }
+        strcpy(copy, path);
+    }
+    free(ca_path);
+    ca_path = copy;
+    return 1;
+#endif
+}
+
+int exp_net_set_ca_pem(const char *pem)
+{
+    (void) pem;
+    return 0;   /* OpenSSL here, AmiSSL on the Amiga: root certificates come from files */
 }
 
 ExpConn *exp__conn_open(const char *host, unsigned short port, int tls, int verify, int timeout,
@@ -104,7 +144,11 @@ ExpConn *exp__conn_open(const char *host, unsigned short port, int tls, int veri
             return NULL;
         }
         if (verify) {
-            SSL_CTX_set_default_verify_paths(conn->ctx);
+            if (ca_path != NULL) {
+                SSL_CTX_load_verify_locations(conn->ctx, ca_path, NULL);
+            } else {
+                SSL_CTX_set_default_verify_paths(conn->ctx);
+            }
             SSL_set_verify(conn->ssl, SSL_VERIFY_PEER, NULL);
             SSL_set1_host(conn->ssl, host);
         }
