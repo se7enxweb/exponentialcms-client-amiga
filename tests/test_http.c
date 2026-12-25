@@ -334,7 +334,7 @@ int main(int argc, char **argv)
         printf("  %s\n", exp_client_error(c));
     }
     exp_free(draft);
-    published = exp_editorial_drafts_publish(c, 90, 4);
+    published = exp_editorial_drafts_publish(c, 90, 4, NULL);
     CHECK(published != NULL);
     if (published == NULL) {
         printf("  %s\n", exp_client_error(c));
